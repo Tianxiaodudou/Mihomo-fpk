@@ -290,15 +290,15 @@ function fmtTime(ts) {
     <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）=====
          放在网格之后并只占两列宽，保证面积不超过「局域网地址 + 内网使用提示」两张卡之和 -->
     <div class="stat donate-mini">
-      <div class="k">捐赠支持（完全免费 · 完全自愿 · 点码放大）</div>
+      <div class="k">捐赠支持（完全免费 · 完全自愿）</div>
       <div class="donate-mini-body">
         <div class="donate-mini-text">
           <p>🌐 完全开源 · 源码在 <a class="donate-link" :href="GITHUB_URL" target="_blank" rel="noopener" :title="GITHUB_URL">GitHub 仓库 ↗</a> · 欢迎 issue / PR</p>
           <p>☕ 好用就打赏杯奶茶钱，<b class="kw kw-ok">自愿</b>，不解锁 / 不加速 / 不影响使用</p>
         </div>
         <div class="donate-mini-qrs">
-          <img :src="DONATE_WX" alt="微信收款码" title="点击放大扫码（微信）" @click="zoom = DONATE_WX">
-          <img :src="DONATE_ALI" alt="支付宝收款码" title="点击放大扫码（支付宝）" @click="zoom = DONATE_ALI">
+          <img :src="DONATE_WX" alt="微信收款码" title="微信扫码打赏（点开可放大）" @click="zoom = DONATE_WX">
+          <img :src="DONATE_ALI" alt="支付宝收款码" title="支付宝扫码打赏（点开可放大）" @click="zoom = DONATE_ALI">
         </div>
       </div>
     </div>
@@ -414,15 +414,14 @@ function fmtTime(ts) {
 .donate-mini-text p:last-child { margin-bottom: 0; }
 .donate-link { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .donate-link:hover { color: var(--primary-hover); }
-.donate-mini-qrs { display: flex; gap: 8px; flex: 0 0 auto; }
+.donate-mini-qrs { display: flex; gap: 10px; flex: 0 0 auto; }
 .donate-mini-qrs img {
   display: block;
-  height: 58px;
+  height: 92px;
   width: auto;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 2px;
   cursor: zoom-in;
 }
 .donate-mini-qrs img:hover { border-color: var(--primary); }
