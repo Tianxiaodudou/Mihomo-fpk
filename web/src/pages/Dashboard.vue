@@ -272,7 +272,7 @@ function fmtTime(ts) {
 
   <div class="card">
     <h2>代理入口</h2>
-    <div class="stat-grid">
+    <div class="stat-grid proxy-grid">
       <div class="stat">
         <div class="k">局域网地址（HTTP / SOCKS5 同端口混合）</div>
         <div class="v mono">{{ lanAddr }}</div>
@@ -286,19 +286,25 @@ function fmtTime(ts) {
           手机 / 电脑把 <span class="kw kw-val">HTTP</span> 或 <span class="kw kw-val">SOCKS5</span> 代理设为左侧地址即可；<span class="kw kw-key">端口</span>可在<span class="kw kw-act">「设置」</span>中修改，<span class="kw kw-ok">国内网站默认直连</span>、境外流量走所选<span class="kw kw-key">节点</span>。
         </div>
       </div>
-    </div>
-    <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）=====
-         放在网格之后并只占两列宽，保证面积不超过「局域网地址 + 内网使用提示」两张卡之和 -->
-    <div class="stat donate-mini">
-      <div class="k">捐赠支持（完全免费 · 完全自愿）</div>
-      <div class="donate-mini-body">
-        <div class="donate-mini-text">
-          <p>🌐 完全开源 · 源码在 <a class="donate-link" :href="GITHUB_URL" target="_blank" rel="noopener" :title="GITHUB_URL">GitHub 仓库 ↗</a> · 欢迎 issue / PR</p>
-          <p>☕ 好用就打赏杯奶茶钱，<b class="kw kw-ok">自愿</b>，不解锁 / 不加速 / 不影响使用</p>
-        </div>
-        <div class="donate-mini-qrs">
-          <img :src="DONATE_WX" alt="微信收款码" title="微信扫码打赏（点开可放大）" @click="zoom = DONATE_WX">
-          <img :src="DONATE_ALI" alt="支付宝收款码" title="支付宝扫码打赏（点开可放大）" @click="zoom = DONATE_ALI">
+      <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）=====
+           与上面两张卡同一行、各占 1/3 宽，面积天然小于两张卡之和 -->
+      <div class="stat donate-mini">
+        <div class="k">捐赠支持（完全免费 · 完全自愿）</div>
+        <div class="donate-mini-body">
+          <div class="donate-mini-text">
+            <p>🌐 完全开源 · 源码在 <a class="donate-link" :href="GITHUB_URL" target="_blank" rel="noopener" :title="GITHUB_URL">GitHub 仓库 ↗</a> · 欢迎 issue / PR</p>
+            <p>☕ 好用就打赏杯奶茶钱，<b class="kw kw-ok">自愿</b>，不解锁 / 不加速 / 不影响使用</p>
+          </div>
+          <div class="donate-mini-qrs">
+            <figure>
+              <img :src="DONATE_WX" alt="微信收款码" title="微信扫码打赏（点开可放大）" @click="zoom = DONATE_WX">
+              <figcaption>微信</figcaption>
+            </figure>
+            <figure>
+              <img :src="DONATE_ALI" alt="支付宝收款码" title="支付宝扫码打赏（点开可放大）" @click="zoom = DONATE_ALI">
+              <figcaption>支付宝</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </div>
@@ -397,13 +403,16 @@ function fmtTime(ts) {
 </template>
 
 <style scoped>
+/* ===== 代理入口：三张卡同一行、自适应等分 ===== */
+.proxy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .proxy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .proxy-grid { grid-template-columns: 1fr; } }
+
 /* ===== 捐赠卡片（代理入口的第三个二级卡片）=====
-   尺寸约束：宽度只取 stat-grid 的两列（≈「局域网地址」+「内网使用提示」两张卡的宽度），
-   高度与提示卡相当，因此整卡面积不超过那两张卡之和；文案已精简到 2 行。 */
-.donate-mini { width: calc(50% - 5px); margin-top: 10px; }
+   与另外两张卡同行、等宽，面积天然小于两张卡之和；文案保持两行。 */
+.donate-mini { display: flex; flex-direction: column; }
 .donate-mini .k { margin-bottom: 6px; }
-.donate-mini-body { display: flex; align-items: center; gap: 12px; }
-.donate-mini-text { flex: 1 1 auto; min-width: 0; }
+.donate-mini-body { display: flex; flex-direction: column; gap: 8px; }
 .donate-mini-text p {
   margin: 0 0 4px;
   font-size: 12px;
@@ -414,10 +423,11 @@ function fmtTime(ts) {
 .donate-mini-text p:last-child { margin-bottom: 0; }
 .donate-link { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .donate-link:hover { color: var(--primary-hover); }
-.donate-mini-qrs { display: flex; gap: 10px; flex: 0 0 auto; }
+.donate-mini-qrs { display: flex; gap: 14px; flex-wrap: wrap; }
+.donate-mini-qrs figure { margin: 0; text-align: center; }
 .donate-mini-qrs img {
   display: block;
-  height: 92px;
+  height: 84px;
   width: auto;
   background: #fff;
   border: 1px solid var(--border);
@@ -425,6 +435,7 @@ function fmtTime(ts) {
   cursor: zoom-in;
 }
 .donate-mini-qrs img:hover { border-color: var(--primary); }
+.donate-mini-qrs figcaption { margin-top: 4px; font-size: 11.5px; color: var(--muted); }
 
 /* 点开的大图（扫码用） */
 .qr-mask {
@@ -451,10 +462,6 @@ function fmtTime(ts) {
 .qr-tip { font-size: 12.5px; color: #fff; opacity: .85; }
 
 @media (max-width: 620px) {
-  .donate-mini { width: 100%; }
-  .donate-mini-body { flex-wrap: wrap; gap: 8px; }
-}
-@media (max-width: 560px) {
-  .donate-mini-qrs { width: 100%; }
+  .donate-mini-qrs { justify-content: flex-start; }
 }
 </style>
