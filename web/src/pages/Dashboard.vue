@@ -6,6 +6,8 @@ import { DONATE_WX, DONATE_ALI } from '../donate'
 
 // 开源仓库地址（捐赠卡片里的可点击链接）
 const GITHUB_URL = 'https://github.com/Tianxiaodudou/Mihomo-fpk'
+// 捐赠收款码放大预览（小卡片只放缩略图，点开看大图再扫）
+const zoom = ref('')
 
 const emit = defineEmits(['goto'])
 const notify = inject('notify')
@@ -284,43 +286,30 @@ function fmtTime(ts) {
           手机 / 电脑把 <span class="kw kw-val">HTTP</span> 或 <span class="kw kw-val">SOCKS5</span> 代理设为左侧地址即可；<span class="kw kw-key">端口</span>可在<span class="kw kw-act">「设置」</span>中修改，<span class="kw kw-ok">国内网站默认直连</span>、境外流量走所选<span class="kw kw-key">节点</span>。
         </div>
       </div>
-      <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）===== -->
-      <div class="stat donate-mini">
-        <div class="k">捐赠支持（完全免费 · 完全自愿）</div>
-        <div class="donate-mini-body">
-          <div class="donate-mini-text">
-            <div class="donate-mini-h">🌐 完全开源 · 欢迎一起来完善</div>
-            <p>
-              源码托管在
-              <a class="donate-link" :href="GITHUB_URL" target="_blank" rel="noopener">github.com/Tianxiaodudou/Mihomo-fpk ↗</a>，
-              任何人都可以去我的仓库完善、改进、提 issue / PR，一起把这个应用做得更好 🙏 有问题也欢迎反馈，我会持续更新。
-            </p>
-            <div class="donate-mini-h">☕ 用爱发电 · 支持一下（完全自愿）</div>
-            <p>
-              本应用<b class="kw kw-ok">完全免费、无广告、无内购、无任何隐藏收费</b>，代码开源（<span class="kw kw-val">GPL-3.0</span>）。
-              💬 说实话，本大叔<b>完全不会写应用、编译应用</b>什么的，全靠 💰 花钱烧 token 请 AI 帮忙才做出这个应用 😂
-              （做订阅解析、做分流规则、做这个界面，也是业余时间一点一点磨出来的）。
-            </p>
-            <p>
-              如果你觉得它好用、帮到了你，<b>愿意的话</b>可以扫码打赏一杯奶茶钱——
-              纯属<b class="kw kw-ok">自愿捐赠</b>，金额随意、可随时停止，<b class="kw kw-ok">与任何功能/权限无关</b>：
-              <span class="kw kw-warn">打赏不会解锁、不会加速、也不会影响后续使用</span>，你的心意只是让作者更有动力继续维护它（毕竟为爱发电已经把饭费烧光啦 🍚😆）。
-            </p>
-          </div>
-          <div class="donate-mini-qrs">
-            <figure class="donate-mini-qr">
-              <img :src="DONATE_WX" alt="微信收款码" loading="lazy">
-              <figcaption>微信 · 随意</figcaption>
-            </figure>
-            <figure class="donate-mini-qr">
-              <img :src="DONATE_ALI" alt="支付宝收款码" loading="lazy">
-              <figcaption>支付宝 · 随意</figcaption>
-            </figure>
-          </div>
+    </div>
+    <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）=====
+         放在网格之后并只占两列宽，保证面积不超过「局域网地址 + 内网使用提示」两张卡之和 -->
+    <div class="stat donate-mini">
+      <div class="k">捐赠支持（完全免费 · 完全自愿 · 点码放大）</div>
+      <div class="donate-mini-body">
+        <div class="donate-mini-text">
+          <p>🌐 完全开源 · 源码在 <a class="donate-link" :href="GITHUB_URL" target="_blank" rel="noopener" :title="GITHUB_URL">GitHub 仓库 ↗</a> · 欢迎 issue / PR</p>
+          <p>☕ 好用就打赏杯奶茶钱，<b class="kw kw-ok">自愿</b>，不解锁 / 不加速 / 不影响使用</p>
+        </div>
+        <div class="donate-mini-qrs">
+          <img :src="DONATE_WX" alt="微信收款码" title="点击放大扫码（微信）" @click="zoom = DONATE_WX">
+          <img :src="DONATE_ALI" alt="支付宝收款码" title="点击放大扫码（支付宝）" @click="zoom = DONATE_ALI">
         </div>
       </div>
     </div>
   </div>
+
+  <Teleport to="body">
+    <div v-if="zoom" class="qr-mask" @click="zoom = ''">
+      <img :src="zoom" alt="收款码" class="qr-big" @click.stop>
+      <div class="qr-tip">点任意处关闭 · 用微信 / 支付宝扫码</div>
+    </div>
+  </Teleport>
 
   <div class="card">
     <div class="row between">
@@ -408,33 +397,65 @@ function fmtTime(ts) {
 </template>
 
 <style scoped>
-/* ===== 捐赠卡片（代理入口的第三个二级卡片）===== */
-.donate-mini { grid-column: 1 / -1; }
-.donate-mini-body { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
-.donate-mini-text { flex: 1 1 320px; min-width: 0; }
+/* ===== 捐赠卡片（代理入口的第三个二级卡片）=====
+   尺寸约束：宽度只取 stat-grid 的两列（≈「局域网地址」+「内网使用提示」两张卡的宽度），
+   高度与提示卡相当，因此整卡面积不超过那两张卡之和；文案已精简到 2 行。 */
+.donate-mini { width: calc(50% - 5px); margin-top: 10px; }
+.donate-mini .k { margin-bottom: 6px; }
+.donate-mini-body { display: flex; align-items: center; gap: 12px; }
+.donate-mini-text { flex: 1 1 auto; min-width: 0; }
 .donate-mini-text p {
-  margin: 3px 0 8px;
-  font-size: 12.5px;
+  margin: 0 0 4px;
+  font-size: 12px;
   font-weight: 400;
-  line-height: 1.8;
+  line-height: 1.65;
   color: var(--fg2);
 }
-.donate-mini-h { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--primary); }
+.donate-mini-text p:last-child { margin-bottom: 0; }
 .donate-link { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .donate-link:hover { color: var(--primary-hover); }
-.donate-mini-qrs { display: flex; gap: 12px; flex: 0 0 auto; }
-.donate-mini-qr { margin: 0; text-align: center; }
-.donate-mini-qr img {
+.donate-mini-qrs { display: flex; gap: 8px; flex: 0 0 auto; }
+.donate-mini-qrs img {
   display: block;
-  width: 112px;
-  height: auto;
+  height: 58px;
+  width: auto;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 3px;
+  border-radius: 6px;
+  padding: 2px;
+  cursor: zoom-in;
 }
-.donate-mini-qr figcaption { margin-top: 5px; font-size: 12px; color: var(--muted); }
+.donate-mini-qrs img:hover { border-color: var(--primary); }
+
+/* 点开的大图（扫码用） */
+.qr-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(0, 0, 0, .62);
+  cursor: zoom-out;
+}
+.qr-big {
+  max-width: 92vw;
+  max-height: 78vh;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 12px 40px -12px rgba(0, 0, 0, .6);
+}
+.qr-tip { font-size: 12.5px; color: #fff; opacity: .85; }
+
+@media (max-width: 620px) {
+  .donate-mini { width: 100%; }
+  .donate-mini-body { flex-wrap: wrap; gap: 8px; }
+}
 @media (max-width: 560px) {
-  .donate-mini-qrs { justify-content: center; width: 100%; }
+  .donate-mini-qrs { width: 100%; }
 }
 </style>
