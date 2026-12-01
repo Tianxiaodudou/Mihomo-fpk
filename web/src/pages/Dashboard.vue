@@ -279,15 +279,12 @@ function fmtTime(ts) {
         <div class="row" style="margin-top:8px">
           <button class="sm" @click="copy(lanAddr, 'lan')">{{ copied === 'lan' ? '已复制' : '复制' }}</button>
         </div>
-      </div>
-      <div class="stat">
-        <div class="k">内网使用提示</div>
-        <div class="v" style="font-size:12px; font-weight:400; line-height:1.7; color:var(--fg2)">
-          手机 / 电脑把 <span class="kw kw-val">HTTP</span> 或 <span class="kw kw-val">SOCKS5</span> 代理设为左侧地址即可；<span class="kw kw-key">端口</span>可在<span class="kw kw-act">「设置」</span>中修改，<span class="kw kw-ok">国内网站默认直连</span>、境外流量走所选<span class="kw kw-key">节点</span>。
+        <div class="proxy-tip">
+          手机 / 电脑把 <span class="kw kw-val">HTTP</span> 或 <span class="kw kw-val">SOCKS5</span> 代理设为上面的地址即可；<span class="kw kw-key">端口</span>可在<span class="kw kw-act">「设置」</span>中修改，<span class="kw kw-ok">国内网站默认直连</span>、境外流量走所选<span class="kw kw-key">节点</span>。
         </div>
       </div>
       <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）=====
-           与上面两张卡同一行、各占 1/3 宽，面积天然小于两张卡之和 -->
+           与「局域网地址 / 内网使用提示」合并后的卡片同一行、等宽，收款码可以放大显示 -->
       <div class="stat donate-mini">
         <div class="k">捐赠支持（完全免费 · 完全自愿）</div>
         <div class="donate-mini-body">
@@ -403,16 +400,22 @@ function fmtTime(ts) {
 </template>
 
 <style scoped>
-/* ===== 代理入口：三张卡同一行、自适应等分 ===== */
-.proxy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 900px) { .proxy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .proxy-grid { grid-template-columns: 1fr; } }
+/* ===== 代理入口：地址+提示合并成一张卡，与捐赠卡同一行等分 ===== */
+.proxy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .proxy-grid { grid-template-columns: 1fr; } }
+.proxy-tip {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--fg2);
+}
 
 /* ===== 捐赠卡片（代理入口的第三个二级卡片）=====
-   与另外两张卡同行、等宽，面积天然小于两张卡之和；文案保持两行。 */
+   与合并后的入口卡同行、等宽，因此收款码可以放到 120px 显示，直接能扫。 */
 .donate-mini { display: flex; flex-direction: column; }
 .donate-mini .k { margin-bottom: 6px; }
-.donate-mini-body { display: flex; flex-direction: column; gap: 8px; }
+.donate-mini-body { display: flex; flex-direction: column; gap: 10px; }
 .donate-mini-text p {
   margin: 0 0 4px;
   font-size: 12px;
@@ -423,19 +426,19 @@ function fmtTime(ts) {
 .donate-mini-text p:last-child { margin-bottom: 0; }
 .donate-link { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .donate-link:hover { color: var(--primary-hover); }
-.donate-mini-qrs { display: flex; gap: 14px; flex-wrap: wrap; }
+.donate-mini-qrs { display: flex; gap: 16px; flex-wrap: wrap; }
 .donate-mini-qrs figure { margin: 0; text-align: center; }
 .donate-mini-qrs img {
   display: block;
-  height: 84px;
+  height: 120px;
   width: auto;
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: zoom-in;
 }
 .donate-mini-qrs img:hover { border-color: var(--primary); }
-.donate-mini-qrs figcaption { margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+.donate-mini-qrs figcaption { margin-top: 5px; font-size: 12px; color: var(--muted); }
 
 /* 点开的大图（扫码用） */
 .qr-mask {
