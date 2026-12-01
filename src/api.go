@@ -67,6 +67,8 @@ func (a *App) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/connections", a.hConnections)
 	mux.HandleFunc("DELETE /api/connections", a.hConnectionsDelete)
 	mux.HandleFunc("DELETE /api/connections/{id}", a.hConnectionDelete)
+	// 运行概况的实时指标（内存占用 / 上下行速度），前端 1s 轮询
+	mux.HandleFunc("GET /api/metrics", a.hMetrics)
 
 	mux.HandleFunc("GET /api/logs", a.hLogsSSE)
 	mux.HandleFunc("GET /api/logs/ws", a.hLogsWS)

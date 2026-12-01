@@ -2,6 +2,10 @@
 import { ref, inject, computed, onMounted, onUnmounted } from 'vue'
 import { api } from '../api'
 import { primaryGroup, resolveChain, effectiveNode, historyDelay, fmtDelay, delayClass } from '../proxies'
+import { DONATE_WX, DONATE_ALI } from '../donate'
+
+// 开源仓库地址（捐赠卡片里的可点击链接）
+const GITHUB_URL = 'https://github.com/Tianxiaodudou/Mihomo-fpk'
 
 const emit = defineEmits(['goto'])
 const notify = inject('notify')
@@ -107,16 +111,55 @@ async function testSites() {
   }
 }
 
+// ---------- 运行概况的实时指标（内存占用 / 上下行速度）----------
+// 后端 /api/metrics 用「相邻两次采样差值」算速度，所以这里固定 1s 轮询一次。
+const metrics = ref(null)
+
+async function loadMetrics() {
+  if (!status.value.running) {
+    metrics.value = null
+    return
+  }
+  try {
+    metrics.value = await api.get('/api/metrics')
+  } catch (e) {
+    /* 内核刚起/刚停时可能短暂失败，保留上一次数值，避免界面闪烁 */
+  }
+}
+
+function fmtBytes(n) {
+  n = Number(n) || 0
+  if (n < 1024) return n.toFixed(0) + ' B'
+  const unit = ['KB', 'MB', 'GB', 'TB']
+  let i = -1
+  do {
+    n /= 1024
+    i++
+  } while (n >= 1024 && i < unit.length - 1)
+  return n.toFixed(n >= 100 ? 0 : 1) + ' ' + unit[i]
+}
+function fmtSpeed(n) {
+  return fmtBytes(n) + '/s'
+}
+function fmtMem(mb) {
+  if (mb === undefined || mb === null || !Number(mb)) return '—'
+  return Number(mb).toFixed(1) + ' MB'
+}
+
 let timer = null
+let mtimer = null
 onMounted(async () => {
   await loadStatus()
   await loadProxies()
+  await loadMetrics()
   timer = setInterval(() => {
     if (!busy.value) loadProxies()
   }, 15000)
+  mtimer = setInterval(loadMetrics, 1000)
 })
 onUnmounted(() => {
   if (timer) clearInterval(timer)
+  if (mtimer) clearInterval(mtimer)
 })
 
 const lanAddr = computed(() => {
@@ -241,6 +284,41 @@ function fmtTime(ts) {
           手机 / 电脑把 <span class="kw kw-val">HTTP</span> 或 <span class="kw kw-val">SOCKS5</span> 代理设为左侧地址即可；<span class="kw kw-key">端口</span>可在<span class="kw kw-act">「设置」</span>中修改，<span class="kw kw-ok">国内网站默认直连</span>、境外流量走所选<span class="kw kw-key">节点</span>。
         </div>
       </div>
+      <!-- ===== 捐赠卡片（二级卡片：完全自愿，与任何功能/权限无关）===== -->
+      <div class="stat donate-mini">
+        <div class="k">捐赠支持（完全免费 · 完全自愿）</div>
+        <div class="donate-mini-body">
+          <div class="donate-mini-text">
+            <div class="donate-mini-h">🌐 完全开源 · 欢迎一起来完善</div>
+            <p>
+              源码托管在
+              <a class="donate-link" :href="GITHUB_URL" target="_blank" rel="noopener">github.com/Tianxiaodudou/Mihomo-fpk ↗</a>，
+              任何人都可以去我的仓库完善、改进、提 issue / PR，一起把这个应用做得更好 🙏 有问题也欢迎反馈，我会持续更新。
+            </p>
+            <div class="donate-mini-h">☕ 用爱发电 · 支持一下（完全自愿）</div>
+            <p>
+              本应用<b class="kw kw-ok">完全免费、无广告、无内购、无任何隐藏收费</b>，代码开源（<span class="kw kw-val">GPL-3.0</span>）。
+              💬 说实话，本大叔<b>完全不会写应用、编译应用</b>什么的，全靠 💰 花钱烧 token 请 AI 帮忙才做出这个应用 😂
+              （做订阅解析、做分流规则、做这个界面，也是业余时间一点一点磨出来的）。
+            </p>
+            <p>
+              如果你觉得它好用、帮到了你，<b>愿意的话</b>可以扫码打赏一杯奶茶钱——
+              纯属<b class="kw kw-ok">自愿捐赠</b>，金额随意、可随时停止，<b class="kw kw-ok">与任何功能/权限无关</b>：
+              <span class="kw kw-warn">打赏不会解锁、不会加速、也不会影响后续使用</span>，你的心意只是让作者更有动力继续维护它（毕竟为爱发电已经把饭费烧光啦 🍚😆）。
+            </p>
+          </div>
+          <div class="donate-mini-qrs">
+            <figure class="donate-mini-qr">
+              <img :src="DONATE_WX" alt="微信收款码" loading="lazy">
+              <figcaption>微信 · 随意</figcaption>
+            </figure>
+            <figure class="donate-mini-qr">
+              <img :src="DONATE_ALI" alt="支付宝收款码" loading="lazy">
+              <figcaption>支付宝 · 随意</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -298,6 +376,25 @@ function fmtTime(ts) {
       <div class="stat"><div class="k">自动更新</div><div class="v">{{ status.auto_update ? ('每 ' + status.auto_hours + ' 小时') : '未开启' }}</div></div>
       <div class="stat"><div class="k">自动切换订阅</div><div class="v">{{ status.auto_switch ? '已开启' : '未开启' }}</div></div>
       <div class="stat"><div class="k">最近更新</div><div class="v">{{ fmtTime(status.last_update) }}</div></div>
+      <div class="stat">
+        <div class="k">内存占用（内核常驻）</div>
+        <div class="v mono">{{ status.running ? fmtMem(metrics ? metrics.memory_mb : null) : '未运行' }}</div>
+      </div>
+      <div class="stat">
+        <div class="k">实时下载速度 ↓</div>
+        <div class="v mono">{{ status.running && metrics ? fmtSpeed(metrics.down) : '未运行' }}</div>
+      </div>
+      <div class="stat">
+        <div class="k">实时上传速度 ↑</div>
+        <div class="v mono">{{ status.running && metrics ? fmtSpeed(metrics.up) : '未运行' }}</div>
+      </div>
+      <div class="stat">
+        <div class="k">累计流量（本次内核）</div>
+        <div class="v mono">
+          <template v-if="status.running && metrics">↓ {{ fmtBytes(metrics.download_total) }} · ↑ {{ fmtBytes(metrics.upload_total) }}</template>
+          <template v-else>未运行</template>
+        </div>
+      </div>
     </div>
     <div v-if="status.auto_switch && status.switch_info" class="notice" :class="{ errbox: status.switch_err }" style="margin-top:10px">
       自动切换：{{ status.switch_info }}<span v-if="status.switch_at" class="muted">（{{ fmtTime(status.switch_at) }}）</span>
@@ -309,3 +406,35 @@ function fmtTime(ts) {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* ===== 捐赠卡片（代理入口的第三个二级卡片）===== */
+.donate-mini { grid-column: 1 / -1; }
+.donate-mini-body { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.donate-mini-text { flex: 1 1 320px; min-width: 0; }
+.donate-mini-text p {
+  margin: 3px 0 8px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--fg2);
+}
+.donate-mini-h { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--primary); }
+.donate-link { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.donate-link:hover { color: var(--primary-hover); }
+.donate-mini-qrs { display: flex; gap: 12px; flex: 0 0 auto; }
+.donate-mini-qr { margin: 0; text-align: center; }
+.donate-mini-qr img {
+  display: block;
+  width: 112px;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+}
+.donate-mini-qr figcaption { margin-top: 5px; font-size: 12px; color: var(--muted); }
+@media (max-width: 560px) {
+  .donate-mini-qrs { justify-content: center; width: 100%; }
+}
+</style>

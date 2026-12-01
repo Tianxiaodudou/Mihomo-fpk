@@ -5,6 +5,7 @@ import { setTitle } from './sdk'
 import Dashboard from './pages/Dashboard.vue'
 import Subs from './pages/Subs.vue'
 import Nodes from './pages/Nodes.vue'
+import Connections from './pages/Connections.vue'
 import SettingsPage from './pages/Settings.vue'
 import Logs from './pages/Logs.vue'
 
@@ -34,6 +35,7 @@ const tabs = [
   { k: 'dash', t: '概览' },
   { k: 'subs', t: '订阅' },
   { k: 'nodes', t: '节点' },
+  { k: 'conn', t: '连接' },
   { k: 'logs', t: '日志' },
   { k: 'settings', t: '设置' }
 ]
@@ -91,6 +93,7 @@ onUnmounted(() => clearInterval(iv))
       <Dashboard v-if="tab === 'dash'" @goto="tab = $event" />
       <Subs v-else-if="tab === 'subs'" />
       <Nodes v-else-if="tab === 'nodes'" />
+      <Connections v-else-if="tab === 'conn'" />
       <Logs v-else-if="tab === 'logs'" />
       <SettingsPage v-else-if="tab === 'settings'" />
     </div>
